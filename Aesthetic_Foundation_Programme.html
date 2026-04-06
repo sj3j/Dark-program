@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامج الأساس الجمالي — Aesthetic Foundation</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0804;
+    --bg-card: #12100a;
+    --bg-elevated: #1a1710;
+    --bg-glass: rgba(255,200,80,0.04);
+    --amber-core: #f5a623;
+    --amber-bright: #ffc947;
+    --amber-dim: #c47d10;
+    --amber-glow: rgba(245,166,35,0.15);
+    --amber-border: rgba(245,166,35,0.25);
+    --text-primary: #f0e8d0;
+    --text-secondary: #a89878;
+    --text-muted: #6b5e42;
+    --red-accent: #e05c3a;
+    --green-accent: #5aad7a;
+    --blue-accent: #4a8fc4;
+    --font-ar: 'Tajawal', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-ar);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Particle Canvas ── */
+  #particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  /* ── Hero Header ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 60px 20px 40px;
+    background: linear-gradient(180deg, rgba(245,166,35,0.08) 0%, transparent 100%);
+    border-bottom: 1px solid var(--amber-border);
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--amber-core);
+    border: 1px solid var(--amber-border);
+    padding: 6px 18px;
+    border-radius: 2px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+    background: var(--amber-glow);
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 54px);
+    font-weight: 900;
+    line-height: 1.15;
+    background: linear-gradient(135deg, var(--amber-bright) 0%, var(--amber-core) 50%, #c47d10 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  .hero-sub {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .stat-chip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--amber-border);
+    border-radius: 4px;
+    padding: 10px 20px;
+    text-align: center;
+  }
+
+  .stat-chip .val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--amber-bright);
+    display: block;
+  }
+
+  .stat-chip .lbl {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  /* ── Tabs ── */
+  .tabs-wrapper {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,8,4,0.95);
+    border-bottom: 1px solid var(--amber-border);
+    backdrop-filter: blur(12px);
+  }
+
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 12px;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: var(--font-ar);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 16px 20px;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.25s;
+    white-space: nowrap;
+  }
+
+  .tab-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--amber-core);
+    transform: scaleX(0);
+    transition: transform 0.25s;
+  }
+
+  .tab-btn.active { color: var(--amber-bright); }
+  .tab-btn.active::after { transform: scaleX(1); }
+  .tab-btn:hover { color: var(--text-primary); }
+
+  /* ── Sections ── */
+  .section {
+    display: none;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+    animation: fadeUp 0.35s ease;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Section Title ── */
+  .sec-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--amber-bright);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sec-title .icon { font-size: 28px; }
+
+  .sec-desc {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 32px;
+    line-height: 1.7;
+    max-width: 720px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--amber-border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(180deg, var(--amber-bright), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .card:hover { border-color: rgba(245,166,35,0.5); box-shadow: 0 4px 32px rgba(245,166,35,0.07); }
+  .card:hover::before { opacity: 1; }
+
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--amber-bright);
+    margin-bottom: 4px;
+  }
+
+  .card-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--amber-dim);
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .card-body {
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text-secondary);
+  }
+
+  /* ── Exercise Cards ── */
+  .exercise-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--amber-border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: all 0.25s;
+  }
+
+  .ex-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    cursor: pointer;
+    gap: 12px;
+  }
+
+  .ex-header:hover { background: var(--amber-glow); }
+
+  .ex-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--amber-glow);
+    border: 1px solid var(--amber-border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--amber-core);
+    flex-shrink: 0;
+  }
+
+  .ex-info { flex: 1; min-width: 0; }
+
+  .ex-name-ar {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .ex-name-en {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--amber-dim);
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .ex-badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-sets { background: rgba(90,173,122,0.15); color: var(--green-accent); border: 1px solid rgba(90,173,122,0.3); }
+  .badge-reps { background: rgba(74,143,196,0.15); color: var(--blue-accent); border: 1px solid rgba(74,143,196,0.3); }
+  .badge-rest { background: rgba(245,166,35,0.12); color: var(--amber-core); border: 1px solid rgba(245,166,35,0.25); }
+  .badge-target { background: rgba(224,92,58,0.12); color: var(--red-accent); border: 1px solid rgba(224,92,58,0.25); }
+
+  .ex-arrow {
+    color: var(--amber-dim);
+    font-size: 18px;
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+
+  .ex-arrow.open { transform: rotate(180deg); }
+
+  .ex-body {
+    display: none;
+    padding: 0 22px 20px;
+    border-top: 1px solid var(--amber-border);
+  }
+
+  .ex-body.open { display: block; }
+
+  .pro-tip {
+    background: rgba(245,166,35,0.07);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-top: 14px;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .pro-tip-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--amber-core);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* ── Session Header ── */
+  .session-header {
+    background: linear-gradient(135deg, rgba(245,166,35,0.1) 0%, rgba(245,166,35,0.03) 100%);
+    border: 1px solid rgba(245,166,35,0.35);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .session-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--amber-bright);
+    line-height: 1;
+    opacity: 0.9;
+  }
+
+  .session-info h2 { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+  .session-info p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.6; }
+
+  .session-meta {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;
+  }
+
+  .session-meta span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--amber-core);
+    background: var(--amber-glow);
+    border: 1px solid var(--amber-border);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  /* ── Schedule Grid ── */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin: 24px 0;
+  }
+
+  .day-cell {
+    background: var(--bg-elevated);
+    border: 1px solid var(--amber-border);
+    border-radius: 8px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+
+  .day-cell.train { border-color: var(--amber-core); background: rgba(245,166,35,0.08); }
+  .day-cell.rest  { opacity: 0.5; }
+
+  .day-cell .day-name { font-size: 11px; color: var(--text-secondary); margin-bottom: 8px; }
+  .day-cell .day-type { font-size: 13px; font-weight: 700; }
+  .day-cell.train .day-type { color: var(--amber-bright); }
+  .day-cell.rest  .day-type { color: var(--text-muted); }
+  .day-cell .day-icon { font-size: 20px; margin-bottom: 4px; }
+
+  /* ── Alternating weeks ── */
+  .alt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 20px 0;
+  }
+
+  .alt-table th {
+    background: rgba(245,166,35,0.1);
+    color: var(--amber-bright);
+    padding: 12px 16px;
+    text-align: right;
+    font-weight: 700;
+    border: 1px solid var(--amber-border);
+  }
+
+  .alt-table td {
+    padding: 12px 16px;
+    border: 1px solid rgba(245,166,35,0.12);
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .alt-table tr:hover td { background: var(--amber-glow); }
+
+  /* ── Nutrition Hand Portions ── */
+  .hand-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .hand-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--amber-border);
+    border-radius: 10px;
+    padding: 22px 20px;
+    text-align: center;
+    transition: all 0.25s;
+  }
+
+  .hand-card:hover { border-color: var(--amber-core); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(245,166,35,0.1); }
+
+  .hand-icon { font-size: 40px; margin-bottom: 12px; }
+
+  .hand-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--amber-bright);
+    margin-bottom: 6px;
+  }
+
+  .hand-card .portion {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--amber-core);
+    background: var(--amber-glow);
+    border: 1px solid var(--amber-border);
+    padding: 4px 14px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+
+  .hand-card p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.7; }
+
+  /* ── Timeline ── */
+  .timeline { position: relative; padding-right: 30px; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    right: 10px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--amber-core), transparent);
+  }
+
+  .tl-item {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .tl-dot {
+    position: absolute;
+    right: -26px;
+    top: 6px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--amber-core);
+    border: 3px solid var(--bg-deep);
+    box-shadow: 0 0 12px rgba(245,166,35,0.5);
+  }
+
+  .tl-item h3 { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+  .tl-item p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.8; }
+
+  /* ── Callout Box ── */
+  .callout {
+    background: rgba(245,166,35,0.06);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text-secondary);
+  }
+
+  .callout strong { color: var(--amber-bright); }
+
+  .callout-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--amber-core);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  /* ── Rule of Two ── */
+  .rule-box {
+    background: linear-gradient(135deg, rgba(245,166,35,0.12), rgba(245,166,35,0.04));
+    border: 1px solid var(--amber-core);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    margin: 32px 0;
+  }
+
+  .rule-box .rule-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    font-weight: 900;
+    color: var(--amber-bright);
+    line-height: 1;
+    display: block;
+    opacity: 0.9;
+  }
+
+  .rule-box h3 { font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 8px 0; }
+  .rule-box p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.7; max-width: 500px; margin: 0 auto; }
+
+  /* ── Food List ── */
+  .food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .food-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--amber-border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .food-item .food-icon { font-size: 22px; flex-shrink: 0; }
+
+  .food-item.good { border-color: rgba(90,173,122,0.35); }
+  .food-item.avoid { border-color: rgba(224,92,58,0.35); opacity: 0.7; }
+  .food-item.avoid .food-icon::after { content: '✗'; font-size: 10px; color: var(--red-accent); }
+
+  /* ── Sleep Tracker Visual ── */
+  .sleep-bar-wrap { margin: 24px 0; }
+
+  .sleep-bar {
+    height: 40px;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--amber-border);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .sleep-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: all 0.4s;
+  }
+
+  .seg-light { background: rgba(74,143,196,0.2); color: #4a8fc4; flex: 2; }
+  .seg-deep  { background: rgba(245,166,35,0.25); color: var(--amber-bright); flex: 3; }
+  .seg-rem   { background: rgba(90,173,122,0.2); color: var(--green-accent); flex: 2; }
+  .seg-deep2 { background: rgba(245,166,35,0.15); color: var(--amber-core); flex: 2; }
+  .seg-light2{ background: rgba(74,143,196,0.1); color: #4a8fc4; flex: 1; }
+
+  .sleep-legend {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12px;
+  }
+
+  .sleep-legend span { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* ── Off Day Card ── */
+  .offday-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 24px 0;
+  }
+
+  .offday-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--amber-border);
+    border-radius: 10px;
+    padding: 22px 18px;
+    text-align: center;
+  }
+
+  .offday-card .od-icon { font-size: 36px; margin-bottom: 12px; }
+  .offday-card h3 { font-size: 14px; font-weight: 700; color: var(--amber-bright); margin-bottom: 8px; }
+  .offday-card p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.7; }
+
+  /* ── Tips Cards ── */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .tip-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--amber-border);
+    border-radius: 10px;
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tip-card::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--amber-glow);
+    pointer-events: none;
+  }
+
+  .tip-card .tip-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: rgba(245,166,35,0.15);
+    line-height: 1;
+    position: absolute;
+    top: 12px;
+    left: 16px;
+  }
+
+  .tip-card h3 { font-size: 15px; font-weight: 700; color: var(--amber-bright); margin-bottom: 10px; }
+  .tip-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.8; }
+
+  /* ── Warmup card ── */
+  .warmup-card {
+    background: rgba(74,143,196,0.06);
+    border: 1px solid rgba(74,143,196,0.25);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .warmup-icon { font-size: 32px; flex-shrink: 0; }
+  .warmup-card h3 { font-size: 15px; font-weight: 700; color: #4a8fc4; margin-bottom: 6px; }
+  .warmup-card p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.75; }
+
+  /* ── Summary Banner ── */
+  .summary-banner {
+    background: linear-gradient(135deg, rgba(245,166,35,0.12) 0%, rgba(245,166,35,0.04) 100%);
+    border: 1px solid var(--amber-core);
+    border-radius: 12px;
+    padding: 36px;
+    text-align: center;
+    margin-top: 40px;
+  }
+
+  .summary-banner h2 {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--amber-bright);
+    margin-bottom: 16px;
+  }
+
+  .summary-banner p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.9;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .summary-banner .motto {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--amber-core);
+    margin-top: 20px;
+    letter-spacing: 2px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .week-grid { grid-template-columns: repeat(7,1fr); gap: 4px; }
+    .day-cell { padding: 10px 4px; }
+    .day-cell .day-name { font-size: 9px; }
+    .session-letter { font-size: 40px; }
+    .hand-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--amber-dim); border-radius: 3px; }
+
+  /* ── Nav indicator ── */
+  .tab-icon { margin-left: 6px; }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-badge">AESTHETIC FOUNDATION PROGRAMME — SEASON 1</div>
+  <h1>برنامج الأساس الجمالي</h1>
+  <div class="hero-sub">Hypertrophy for Giants — V-Taper Protocol</div>
+
+  <div class="stats-row">
+    <div class="stat-chip"><span class="val">208</span><div class="lbl">الطول (سم)</div></div>
+    <div class="stat-chip"><span class="val">103</span><div class="lbl">الوزن (كجم)</div></div>
+    <div class="stat-chip"><span class="val">21%</span><div class="lbl">نسبة الدهون</div></div>
+    <div class="stat-chip"><span class="val">21</span><div class="lbl">العمر</div></div>
+    <div class="stat-chip"><span class="val">3</span><div class="lbl">أيام تدريب/أسبوع</div></div>
+    <div class="stat-chip"><span class="val">12</span><div class="lbl">أسبوع البرنامج</div></div>
+  </div>
+</div>
+
+<!-- ══ TABS ══ -->
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('overview')">🏆 نظرة عامة</button>
+    <button class="tab-btn" onclick="showTab('sessionA')">💪 جلسة A</button>
+    <button class="tab-btn" onclick="showTab('sessionB')">🔱 جلسة B</button>
+    <button class="tab-btn" onclick="showTab('schedule')">📅 الجدول</button>
+    <button class="tab-btn" onclick="showTab('nutrition')">🥗 التغذية</button>
+    <button class="tab-btn" onclick="showTab('recovery')">🌙 الاسترداد</button>
+    <button class="tab-btn" onclick="showTab('tips')">⚡ نصائح للطويل</button>
+  </div>
+</div>
+
+<!-- ══════════════════ OVERVIEW ══════════════════ -->
+<div id="tab-overview" class="section active">
+  <div class="sec-title"><span class="icon">🏆</span> نظرة عامة على البرنامج</div>
+  <p class="sec-desc">
+    برنامج صُمِّم خصيصاً للرياضيين الطويلين المبتدئين الذين يسعون لبناء جسم بشكل حرف V — أكتاف عريضة، ظهر واسع، خصر ضيق.
+    الهدف الأول: جودة الحركة وسلامة المفاصل قبل زيادة الأوزان.
+  </p>
+
+  <div class="card">
+    <div class="card-title">🔄 هيكل البرنامج — ABA / BAB</div>
+    <div class="card-sub">ALTERNATING FULL-BODY SPLIT</div>
+    <div class="card-body">
+      بدلاً من نظام Push/Pull/Legs الكلاسيكي، يعتمد هذا البرنامج على <strong style="color:var(--amber-bright)">جلستين متكاملتين (A و B)</strong> تتناوبان كل أسبوع. هذا يضمن تحفيز كل مجموعة عضلية مرتين في الأسبوع، وهو المعدل الأمثل لتكيّف المبتدئ وبناء العضلات.
+      <br><br>
+      <strong style="color:var(--amber-bright)">الأسبوع الفردي:</strong> A — B — A &nbsp;|&nbsp; <strong style="color:var(--amber-bright)">الأسبوع الزوجي:</strong> B — A — B
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 أولويات البناء الجمالي</div>
+    <div class="card-sub">V-TAPER MUSCLE PRIORITY MAP</div>
+    <div class="card-body">
+      <table class="alt-table" style="margin-top:0;">
+        <tr>
+          <th>المجموعة العضلية</th>
+          <th>Muscle Group</th>
+          <th>الأولوية</th>
+          <th>السبب</th>
+        </tr>
+        <tr>
+          <td>العضلة الظهرية العريضة</td>
+          <td>Latissimus Dorsi</td>
+          <td>⭐⭐⭐ قصوى</td>
+          <td>توسيع شكل الظهر — أساس الـ V</td>
+        </tr>
+        <tr>
+          <td>الرأس الجانبي للدالية</td>
+          <td>Medial Deltoid</td>
+          <td>⭐⭐⭐ قصوى</td>
+          <td>توسيع الكتفين — يضاعف مظهر الـ V</td>
+        </tr>
+        <tr>
+          <td>الرأس الخلفي للدالية</td>
+          <td>Rear Deltoid</td>
+          <td>⭐⭐ عالية</td>
+          <td>صحة المفاصل وعمق الكتف</td>
+        </tr>
+        <tr>
+          <td>عضلات الصدر العلوي</td>
+          <td>Upper Chest</td>
+          <td>⭐⭐ عالية</td>
+          <td>إطار الصدر المرئي على الجسم الطويل</td>
+        </tr>
+        <tr>
+          <td>عضلات الظهر الأوسط</td>
+          <td>Mid-Back / Rhomboids</td>
+          <td>⭐⭐ عالية</td>
+          <td>سمك الظهر وتصحيح الوضعية</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="rule-box">
+    <span class="rule-num">2</span>
+    <h3>قاعدة الاثنين — The Rule of Two</h3>
+    <p>في كل مرة تكمل فيها جميع السيتات والتكرارات بشكل صحيح، أضف وزناً أكبر في الجلسة التالية. للدمبلز: الوزن التالي المتاح. للكابلات والأجهزة: لوحة واحدة. هذه القاعدة البسيطة هي المحرك الرئيسي لنتائجك على مدى 12 أسبوعاً.</p>
+  </div>
+
+  <div class="summary-banner">
+    <h2>مبدأ البرنامج الأساسي</h2>
+    <p>
+      عند 208 سم، الجسم لديك هو أصلٌ نادر. الـ V-taper الذي يبدو جيداً على جسم 175 سم سيبدو <strong style="color:var(--amber-bright)">هيكلياً ومهيباً</strong> على قامتك.
+      حتى كمية متواضعة من العضلات على هذه القامة ستخلق مظهراً فارقاً.
+      مهمتك الآن: <strong style="color:var(--amber-bright)">الاتساق والجودة — لا الكمية والتسرع.</strong>
+    </p>
+    <div class="motto">TRAIN WITH INTENT. EAT WITH PURPOSE. RECOVER WITHOUT COMPROMISE.</div>
+  </div>
+</div>
+
+<!-- ══════════════════ SESSION A ══════════════════ -->
+<div id="tab-sessionA" class="section">
+
+  <div class="session-header">
+    <div class="session-letter">A</div>
+    <div class="session-info">
+      <h2>جلسة A — الشد العمودي وعرض الكتف</h2>
+      <p>Vertical Pull & Shoulder Width Focus</p>
+      <div class="session-meta">
+        <span>⏱ 55–70 دقيقة</span>
+        <span>🎯 اللات + الدالية الجانبية</span>
+        <span>6 تمارين</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="warmup-card">
+    <div class="warmup-icon">🚴</div>
+    <div>
+      <h3>الإحماء — 10 دقائق دراجة ثابتة</h3>
+      <p>8–10 دقائق ركوب دراجة ثابتة بمقاومة منخفضة. الهدف رفع درجة حرارة الجسم وتشحيم المفاصل، وليس الإرهاق. ثم 2 دقيقة: دوائر ذراع، سحب منشفة أفقي (10 تكرار)، وتمديد عضلة الهيبسوس.</p>
+    </div>
+  </div>
+
+  <!-- Ex A1 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">A1</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">سحب اللات بقبضة واسعة</div>
+        <div class="ex-name-en">Lat Pulldown — Wide Grip</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">4 سيتات</span>
+          <span class="badge badge-reps">10–12 تكرار</span>
+          <span class="badge badge-rest">راحة 90 ثانية</span>
+          <span class="badge badge-target">اللات + العضلة ذات الرأسين</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — للذراعين الطويلتين</span>
+        اجلس منتصباً وابدأ كل تكرار بـ<strong style="color:var(--amber-bright)">إنزال لوحَي الكتف نحو جيوبك</strong> قبل ثني الكوعين. ذراعاك الطويلة ستميل لتحويل الحركة إلى تمرين بايسبس — قاومها. يجب أن يصل البار إلى أعلى صدرك لا إلى ذقنك. في أسفل الحركة، احتفظ بالوضع ثانية واحدة وأحسس بالشد في إبطيك — هذا هو عضلة اللات تعمل بشكل صحيح.
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex A2 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">A2</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">رفع دمبل جانبي — جالساً</div>
+        <div class="ex-name-en">Seated Dumbbell Lateral Raise</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">4 سيتات</span>
+          <span class="badge badge-reps">15–20 تكرار</span>
+          <span class="badge badge-rest">راحة 60 ثانية</span>
+          <span class="badge badge-target">الدالية الجانبية</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — سر الـ V-TAPER</span>
+        اجلس على حافة المقعد لمنع الجذع من الاهتزاز. استخدم أوزاناً خفيفة جداً — الدالية الجانبية عضلة صغيرة والمبتدئون يستخدمون دائماً وزناً أثقل مما يجب مما ينشط الترابيز بدلاً منها. ارفع الدمبلز حتى مستوى الكتف مع ميل طفيف للأمام. في أعلى الحركة، الخنصر يجب أن يكون أعلى قليلاً من الإبهام. السرعة: <strong style="color:var(--amber-bright)">ثانيتان صعوداً، ثانيتان نزولاً.</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex A3 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">A3</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">ضغط دمبل مائل</div>
+        <div class="ex-name-en">Incline Dumbbell Press (30–45°)</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">3 سيتات</span>
+          <span class="badge badge-reps">10–12 تكرار</span>
+          <span class="badge badge-rest">راحة 90 ثانية</span>
+          <span class="badge badge-target">الصدر العلوي + الدالية الأمامية</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — للأذرع الطويلة</span>
+        عند 208 سم، ذراعاك ستقطعان مسافة ضخمة في كل تكرار. <strong style="color:var(--amber-bright)">لا تمد الكوع بالكامل</strong> في أعلى الحركة — توقف قبل الامتداد الكامل للحفاظ على الشد في الصدر وحماية مفصل الكوع. في الأسفل: تحكم في النزول 3 ثوانٍ كاملة. المقعد المائل أكثر أماناً من الضغط المستوي للرياضيين الطويلين ويؤكد على الصدر العلوي الأكثر وضوحاً في مظهر الـ V.
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex A4 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">A4</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">رفعة الميت الرومانية</div>
+        <div class="ex-name-en">Romanian Deadlift (RDL)</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">3 سيتات</span>
+          <span class="badge badge-reps">10 تكرارات</span>
+          <span class="badge badge-rest">راحة دقيقتان</span>
+          <span class="badge badge-target">أوتار الركبة + الأرداف</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — لماذا RDL وليس الديدليفت الكلاسيكي؟</span>
+        الرفعة الرومانية مفضّلة على الكلاسيكية لبنيتك لأنها تقصّر نطاق الحركة الفعّال وتحافظ على الحمل في أوتار الركبة بدلاً من أسفل الظهر. الحركة: انحنِ من الوركين مع ظهر محايد، دع البار يمر قريباً من ساقيك، وتوقف عند الشعور بشدٍ قوي في أوتار الركبة — <strong style="color:var(--amber-bright)">لا تحاول لمس الأرض.</strong> طول جذعك يعني أنك ستشعر بالتمرين بشدة عند نطاق حركة قصير نسبياً — هذا صحيح تماماً.
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex A5 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">A5</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">سحب وجه بالكابل</div>
+        <div class="ex-name-en">Cable Face Pull</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">3 سيتات</span>
+          <span class="badge badge-reps">15–20 تكرار</span>
+          <span class="badge badge-rest">راحة 60 ثانية</span>
+          <span class="badge badge-target">الدالية الخلفية + المدورات الخارجية</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — لماذا هذا التمرين هنا؟</span>
+        الـ Face Pull يدرب الدالية الخلفية والمدوّرات الخارجية للكتف — عضلات تكاد تكون مُهملة لدى المبتدئين وهي حاسمة لصحة الكتف على المدى البعيد عندما تبدأ في رفع أوزان أثقل. اضبط الكابل على مستوى العين، استخدم مقبض الحبل، واسحب نحو جبهتك مع إبعاد الكوعين للخارج. تخيّل: <strong style="color:var(--amber-bright)">"افعل وضعية البايسبس المزدوجة في نهاية كل تكرار."</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex A6 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">A6</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">البلانك</div>
+        <div class="ex-name-en">Plank</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">3 سيتات</span>
+          <span class="badge badge-reps">30–45 ثانية</span>
+          <span class="badge badge-rest">راحة 45 ثانية</span>
+          <span class="badge badge-target">اللب العميق + الاستقرار</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — للرياضيين الطويلين</span>
+        تقوية اللب أمر بالغ الأهمية بشكل غير متناسب للرياضيين الطويلين لأن مركز ثقلكم أعلى وعيوب الرافعة أكبر لديكم. ابدأ هذه العادة من اليوم الأول. حافظ على جسم مستقيم تماماً — لا ترتفع الأرداف ولا تنخفض أسفل الظهر.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SESSION B ══════════════════ -->
+<div id="tab-sessionB" class="section">
+
+  <div class="session-header">
+    <div class="session-letter">B</div>
+    <div class="session-info">
+      <h2>جلسة B — الشد الأفقي والسلسلة الخلفية</h2>
+      <p>Horizontal Pull & Posterior Chain Focus</p>
+      <div class="session-meta">
+        <span>⏱ 55–70 دقيقة</span>
+        <span>🎯 المنتصف الظهري + الأرداف</span>
+        <span>6 تمارين</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="warmup-card">
+    <div class="warmup-icon">🚴</div>
+    <div>
+      <h3>الإحماء — 10 دقائق دراجة ثابتة + تنشيط السلسلة الخلفية</h3>
+      <p>نفس بروتوكول الدراجة كجلسة A. بعدها أضف: 10 قرفصاء بالوزن الحر، 10 جسر أرداف (Glute Bridge)، لتنشيط عضلات السلسلة الخلفية قبل تحميلها.</p>
+    </div>
+  </div>
+
+  <!-- Ex B1 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">B1</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">سحب كابل جالساً — قبضة ضيقة</div>
+        <div class="ex-name-en">Seated Cable Row — Close Grip</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">4 سيتات</span>
+          <span class="badge badge-reps">10–12 تكرار</span>
+          <span class="badge badge-rest">راحة 90 ثانية</span>
+          <span class="badge badge-target">منتصف الظهر + اللات</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — الشد المحمّل</span>
+        اجلس منتصباً. في بداية كل تكرار، دع ذراعيك تمتدان للأمام بالكامل وأحسس بفصل لوحي الكتف — هذا هو الشد اللامركزي المحمّل، وهو أحد أهم أسباب نمو العضلات. ثم اسحب كوعيك خلف جذعك واضغط منتصف ظهرك ثانية واحدة عند الانقباض الكامل. <strong style="color:var(--amber-bright)">لا تميل للخلف بجذعك</strong> — دع ذراعيك وظهرك يقومان بالعمل.
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex B2 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">B2</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">ضغط الكتف — جهاز أو دمبل جالساً</div>
+        <div class="ex-name-en">Machine Shoulder Press / Seated DB Overhead Press</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">3 سيتات</span>
+          <span class="badge badge-reps">10–12 تكرار</span>
+          <span class="badge badge-rest">راحة 90 ثانية</span>
+          <span class="badge badge-target">الدالية الأمامية والجانبية</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — لماذا الجهاز أفضل لك الآن؟</span>
+        الضغط الرأسي بأذرع طويلة جداً يخلق ضغطاً كبيراً على مفصل الكتف في أعلى الحركة. الجهاز المحدد المسار يقلل متطلبات التوازن ويحافظ على مفاصلك أثناء مرحلة المبتدئ. إذا استخدمت دمبلز: <strong style="color:var(--amber-bright)">لا تنزل الكوعين أسفل 90 درجة</strong> في الأسفل، ولا تمد الكوع بالكامل في الأعلى.
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex B3 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">B3</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">سحب الدمبل أحادي الذراع</div>
+        <div class="ex-name-en">Single-Arm Dumbbell Row</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">3 سيتات</span>
+          <span class="badge badge-reps">10–12 / جانب</span>
+          <span class="badge badge-rest">راحة 75 ثانية</span>
+          <span class="badge badge-target">اللات + منتصف الظهر</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — استخدم ميزة الذراعين الطويلتين</span>
+        ضع يدك الداعمة على المقعد، حافظ على ظهر مسطح، ودع الدمبل يتدلى بالكامل في الأسفل قبل سحبه نحو وركك — ليس نحو كتفك. كوعك يجب أن يتجه للخلف ولأعلى قليلاً. لأن ذراعيك طويلة، نطاق الحركة هنا ضخم — <strong style="color:var(--amber-bright)">استخدمه بالكامل.</strong> الشد في الأسفل هو أطول انقباض للات وأكثره تحفيزاً للنمو.
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex B4 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">B4</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">القرفصاء بالكوبلت — كأس</div>
+        <div class="ex-name-en">Goblet Squat</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">3 سيتات</span>
+          <span class="badge badge-reps">12 تكرار</span>
+          <span class="badge badge-rest">راحة 90 ثانية</span>
+          <span class="badge badge-target">الرباعية + الأرداف + اللب</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — لماذا ليس السكوات بالبار الآن؟</span>
+        بالنسبة للرياضيين بطول 208 سم، السكوات بالبار يتطلب مستوى من مرونة الصدر الظهري ووضع البار الصحيح يستغرق شهوراً لتطويره بأمان. القرفصاء بالكوبلت — ممسكاً دمبلاً واحداً أمام صدرك — يبقي جذعك أكثر انتصاباً، وهو ملائم ميكانيكياً لعظمة الفخذ الطويلة، ويدرّب نمط السكوات <strong style="color:var(--amber-bright)">دون تحميل عمودك الفقري</strong> قبل أن يكون أسلوبك راسخاً.
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex B5 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">B5</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">تحريك الدمبل للخلفي — مستلقياً على مقعد مائل</div>
+        <div class="ex-name-en">Chest-Supported Rear Delt Fly</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">3 سيتات</span>
+          <span class="badge badge-reps">15 تكرار</span>
+          <span class="badge badge-rest">راحة 60 ثانية</span>
+          <span class="badge badge-target">الدالية الخلفية + الترابيز العلوي</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — الركيزة الثالثة لعرض الكتف</span>
+        اضبط المقعد المائل على 30–45 درجة واستلقِ على وجهك. بدمبلز خفيفة، ارفع ذراعيك للخارج مع انحناء طفيف في الكوع. هذا يعزل الدالية الخلفية بطريقة أكثر أماناً وفعالية من التمرين بالانحناء الأمامي. الدالية الخلفية هي <strong style="color:var(--amber-bright)">الركيزة الثالثة لعرض كتفك</strong> — لا تهملها أبداً.
+      </div>
+    </div>
+  </div>
+
+  <!-- Ex B6 -->
+  <div class="exercise-card">
+    <div class="ex-header" onclick="toggleEx(this)">
+      <div class="ex-num">B6</div>
+      <div class="ex-info">
+        <div class="ex-name-ar">تمرين الديد باق — اللب المضاد للامتداد</div>
+        <div class="ex-name-en">Dead Bug</div>
+        <div class="ex-badge-row">
+          <span class="badge badge-sets">3 سيتات</span>
+          <span class="badge badge-reps">8 / جانب</span>
+          <span class="badge badge-rest">راحة 45 ثانية</span>
+          <span class="badge badge-target">اللب العميق + الاستقرار</span>
+        </div>
+      </div>
+      <div class="ex-arrow">▼</div>
+    </div>
+    <div class="ex-body">
+      <div class="pro-tip">
+        <span class="pro-tip-label">▶ PRO-TIP — أفضل تمرين لب للطويل</span>
+        Dead Bug هو تمرين لب متفوق للرياضيين الطويلين لأنه يدرب مقاومة الامتداد (استقرار العمود الفقري) دون تحميل أسفل الظهر. الأسلوب: استلقِ على ظهرك، امدد الذراع والساق المعاكستين في آنٍ واحد، وأخرج الهواء بالكامل عند الامتداد الكامل. <strong style="color:var(--amber-bright)">أسفل الظهر يجب أن يبقى ملامساً للأرض طوال الوقت.</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SCHEDULE ══════════════════ -->
+<div id="tab-schedule" class="section">
+  <div class="sec-title"><span class="icon">📅</span> الجدول الأسبوعي</div>
+  <p class="sec-desc">أيام غير متتالية. مثال: الاثنين / الأربعاء / الجمعة، أو الأحد / الثلاثاء / الخميس. القاعدة الوحيدة: لا يومَين تدريب متتاليين.</p>
+
+  <div class="card">
+    <div class="card-title">الأسبوع الفردي — A ، B ، A</div>
+    <div class="week-grid">
+      <div class="day-cell train"><div class="day-name">الاثنين</div><div class="day-icon">💪</div><div class="day-type">A</div></div>
+      <div class="day-cell rest"><div class="day-name">الثلاثاء</div><div class="day-icon">🚴</div><div class="day-type">راحة</div></div>
+      <div class="day-cell train"><div class="day-name">الأربعاء</div><div class="day-icon">🔱</div><div class="day-type">B</div></div>
+      <div class="day-cell rest"><div class="day-name">الخميس</div><div class="day-icon">🚴</div><div class="day-type">راحة</div></div>
+      <div class="day-cell train"><div class="day-name">الجمعة</div><div class="day-icon">💪</div><div class="day-type">A</div></div>
+      <div class="day-cell rest"><div class="day-name">السبت</div><div class="day-icon">😴</div><div class="day-type">راحة</div></div>
+      <div class="day-cell rest"><div class="day-name">الأحد</div><div class="day-icon">😴</div><div class="day-type">راحة</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">الأسبوع الزوجي — B ، A ، B</div>
+    <div class="week-grid">
+      <div class="day-cell train"><div class="day-name">الاثنين</div><div class="day-icon">🔱</div><div class="day-type">B</div></div>
+      <div class="day-cell rest"><div class="day-name">الثلاثاء</div><div class="day-icon">🚴</div><div class="day-type">راحة</div></div>
+      <div class="day-cell train"><div class="day-name">الأربعاء</div><div class="day-icon">💪</div><div class="day-type">A</div></div>
+      <div class="day-cell rest"><div class="day-name">الخميس</div><div class="day-icon">🚴</div><div class="day-type">راحة</div></div>
+      <div class="day-cell train"><div class="day-name">الجمعة</div><div class="day-icon">🔱</div><div class="day-type">B</div></div>
+      <div class="day-cell rest"><div class="day-name">السبت</div><div class="day-icon">😴</div><div class="day-type">راحة</div></div>
+      <div class="day-cell rest"><div class="day-name">الأحد</div><div class="day-icon">😴</div><div class="day-type">راحة</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 توزيع التمارين على 12 أسبوع</div>
+    <div class="card-sub">EXERCISE FREQUENCY OVER 12 WEEKS</div>
+    <table class="alt-table">
+      <tr>
+        <th>المجموعة العضلية</th>
+        <th>التكرار الأسبوعي</th>
+        <th>إجمالي السيتات/أسبوع</th>
+        <th>ملاحظة</th>
+      </tr>
+      <tr><td>اللات (Latissimus Dorsi)</td><td>مرتان</td><td>7–8 سيتات</td><td>الأولوية القصوى</td></tr>
+      <tr><td>الدالية الجانبية</td><td>مرتان</td><td>8 سيتات</td><td>الأولوية القصوى</td></tr>
+      <tr><td>الدالية الخلفية</td><td>مرتان</td><td>6 سيتات</td><td>صحة المفاصل</td></tr>
+      <tr><td>الصدر العلوي</td><td>مرة</td><td>3 سيتات</td><td>تأسيس مبدئي</td></tr>
+      <tr><td>أوتار الركبة + الأرداف</td><td>مرتان</td><td>6 سيتات</td><td>توازن الجسم</td></tr>
+      <tr><td>الرباعية</td><td>مرة</td><td>3 سيتات</td><td>تأسيس مبدئي</td></tr>
+      <tr><td>اللب</td><td>مرتان</td><td>6 سيتات</td><td>استقرار الجسم الطويل</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════ NUTRITION ══════════════════ -->
+<div id="tab-nutrition" class="section">
+  <div class="sec-title"><span class="icon">🥗</span> دليل التغذية البسيط</div>
+  <p class="sec-desc">بدون عدّ سعرات، بدون ميزان، بدون مكملات. نظام قياس اليد يتكيف تلقائياً مع جسمك لأن يدك متناسبة مع حجمك.</p>
+
+  <div class="card">
+    <div class="card-title">🖐 طريقة قياس اليد — في كل وجبة</div>
+    <div class="card-sub">HAND PORTION METHOD — PER MEAL</div>
+    <div class="hand-grid">
+      <div class="hand-card">
+        <div class="hand-icon">🤲</div>
+        <h3>البروتين</h3>
+        <div class="portion">2 راحتَي يد</div>
+        <p>بيض، صدر دجاج مشوي، سمك أبيض (قاروص، تيلابيا، كود)، لحم مفروم قليل الدسم، لبن يوناني</p>
+      </div>
+      <div class="hand-card">
+        <div class="hand-icon">👍</div>
+        <h3>الدهون الصحية</h3>
+        <div class="portion">2 إبهام</div>
+        <p>زيت زيتون بكر، نصف أفوكادو، مكسرات (لوز أو جوز)، صفار البيض</p>
+      </div>
+      <div class="hand-card">
+        <div class="hand-icon">✊</div>
+        <h3>الخضروات</h3>
+        <div class="portion">2 قبضة</div>
+        <p>كوسة، خيار، سبانخ مطبوخ، جزر، فاصوليا خضراء، فلفل ملون — سهلة الهضم وقليلة الكربوهيدرات</p>
+      </div>
+      <div class="hand-card">
+        <div class="hand-icon">🤜</div>
+        <h3>الكربوهيدرات</h3>
+        <div class="portion">1 كفّ مقعّر</div>
+        <p>أرز أبيض أو بطاطا حلوة أو شوفان — <strong style="color:var(--amber-bright)">قبل التدريب وبعده فقط</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">⚡ المبدأ الذهبي للكربوهيدرات الاستراتيجية</span>
+    بسبب تفضيلك للأكل قليل الكربوهيدرات، اعتمد على <strong>التوقيت الاستراتيجي</strong> بدلاً من الإزالة الكاملة. الكربوهيدرات في وجبتَي ما قبل وما بعد التدريب فقط — باقي الوجبات تعتمد على البروتين والدهون الصحية. هذا النهج يحافظ على طاقتك خلال الجلسة ويدعم التعافي دون أن يخالف تفضيلاتك.
+  </div>
+
+  <div class="card">
+    <div class="card-title">✅ مصادر البروتين — سهلة الهضم للمعدة الحساسة</div>
+    <div class="card-sub">STOMACH-FRIENDLY PROTEIN SOURCES</div>
+    <div class="food-grid">
+      <div class="food-item good"><span class="food-icon">🥚</span><div><strong style="color:var(--text-primary)">البيض</strong><br>تحمّل ممتاز، سهل التحضير</div></div>
+      <div class="food-item good"><span class="food-icon">🍗</span><div><strong style="color:var(--text-primary)">صدر الدجاج</strong><br>مشوي أو مسلوق</div></div>
+      <div class="food-item good"><span class="food-icon">🐟</span><div><strong style="color:var(--text-primary)">سمك أبيض</strong><br>قاروص، تيلابيا، كود</div></div>
+      <div class="food-item good"><span class="food-icon">🥛</span><div><strong style="color:var(--text-primary)">لبن يوناني</strong><br>إذا كان متحملاً</div></div>
+      <div class="food-item good"><span class="food-icon">🥩</span><div><strong style="color:var(--text-primary)">لحم مفروم قليل الدسم</strong><br>مطبوخ جيداً</div></div>
+    </div>
+    <div style="margin-top:16px; font-size:13px; color:var(--text-muted); font-family:var(--font-mono);">— تجنّب في البداية: بروتين الواي، سردين بالمحلول الملحي، البقوليات الثقيلة —</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚠️ القاعدة الذهبية لمنع فقدان العضلات</div>
+    <div class="card-body">
+      <strong style="color:var(--amber-bright)">لا تتخطَّ وجبة ما بعد التدريب أبداً.</strong>
+      <br><br>
+      في غضون 60–90 دقيقة من انتهاء الجلسة، تناوَل: راحتَي يد بروتين + كفٌّ واحد من الكربوهيدرات. هذه الوجبة هي النقطة التي يكون فيها جسمك الأكثر استجابةً للنمو، وتفويتها بشكل متكرر هو السبب الرئيسي لفشل المبتدئين في اكتساب العضلات أثناء فقدان الوزن.
+      <br><br>
+      عند 21% دهون، جسمك يملك احتياطيات طاقة كافية لدعم فقدان الدهون — لكن يجب ألّا تكون في عجز سعري كبير <em>مع</em> التدريب. طريقة قياس اليد المُتبعة ستضعك في عجز معتدل طبيعي دون خطر فقدان الكتلة العضلية.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ RECOVERY ══════════════════ -->
+<div id="tab-recovery" class="section">
+  <div class="sec-title"><span class="icon">🌙</span> استراتيجية التعافي والنمو</div>
+  <p class="sec-desc">للمبتدئ، النوم أكثر قدرة على بناء العضلات من أي تقنية تدريب متقدمة. النمو يحدث خارج الصالة، لا داخلها.</p>
+
+  <div class="card">
+    <div class="card-title">😴 النوم كأداة أداء — 6 إلى 8 ساعات</div>
+    <div class="card-sub">SLEEP AS A PERFORMANCE TOOL</div>
+
+    <div class="sleep-bar-wrap">
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--amber-dim);margin-bottom:8px;">توزيع مراحل النوم المثالي خلال الليل</div>
+      <div class="sleep-bar">
+        <div class="sleep-seg seg-light">خفيف</div>
+        <div class="sleep-seg seg-deep">عميق ⭐</div>
+        <div class="sleep-seg seg-rem">REM</div>
+        <div class="sleep-seg seg-deep2">عميق</div>
+        <div class="sleep-seg seg-light2">خفيف</div>
+      </div>
+      <div class="sleep-legend">
+        <span><span class="leg-dot" style="background:rgba(245,166,35,0.5)"></span>نوم عميق — ذروة إفراز هرمون النمو</span>
+        <span><span class="leg-dot" style="background:rgba(90,173,122,0.5)"></span>REM — تعافي الجهاز العصبي</span>
+        <span><span class="leg-dot" style="background:rgba(74,143,196,0.5)"></span>نوم خفيف — الانتقال والانتقال</span>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <h3>إفراز هرمون النمو (GH)</h3>
+        <p>خلال النوم العميق (slow-wave sleep) الذي يغلب على النصف الأول من الليل، يبلغ إفراز هرمون النمو ذروته ويقود الجزء الأكبر من عملية تركيب بروتين العضلات. هذا هو سبب أهمية الذهاب للنوم مبكراً — لا تقطع هذه النافذة.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <h3>التوقيت: توقف عن الأكل قبل النوم بساعتين</h3>
+        <p>الوجبة الكبيرة قبل النوم ترفع حرارة الجسم الأساسية وتضغط على بنية النوم العميق. إذا شعرت بالجوع، تناول كمية صغيرة من البروتين فقط — بيضتان أو حصة صغيرة من اللبن اليوناني.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <h3>الغرفة: باردة ومظلمة</h3>
+        <p>لجسم بطول 208 سم، مساحة سطحك كبيرة — الحرارة الزائدة أثناء النوم مُخلّة لك أكثر من المتوسط. الغرفة الباردة والمظلمة تصحيح سهل يحسّن جودة نومك بشكل ملحوظ.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚴 استراتيجية أيام الراحة — نشاط لا توقف</div>
+    <div class="card-sub">ACTIVE RECOVERY — NOT PASSIVE REST</div>
+    <div class="card-body" style="margin-bottom:20px;">
+      في الأيام الأربعة غير التدريبية، هدفك دعم تدفق الدم وتقليل الألم والحفاظ على معدل الأيض دون خلق إجهاد عضلي إضافي.
+    </div>
+    <div class="offday-grid">
+      <div class="offday-card">
+        <div class="od-icon">🚴</div>
+        <h3>ركوب الدراجة الهوائية</h3>
+        <p>20–30 دقيقة بكثافة منخفضة جداً (RPE 3–4 من 10). يجب أن تستطيع التحدث بسهولة. يسرّع تصفية اللاكتات في العضلات المتدرّبة.</p>
+      </div>
+      <div class="offday-card">
+        <div class="od-icon">🔄</div>
+        <h3>تمارين الحركة — الصدر الظهري</h3>
+        <p>دوران الصدر الظهري على الأرض، تمديد المفصل الصدري. المنطقة الأكثر تقييداً في الرياضيين الطويلين.</p>
+      </div>
+      <div class="offday-card">
+        <div class="od-icon">🦵</div>
+        <h3>تمديد عضلة الهيبسوس</h3>
+        <p>تمديد الهيبسوس الراكع 90 ثانية / جانب. المنطقة الثانية المقيدة للطويل والمسؤولة عن تدهور الوضعية تحت الحمل.</p>
+      </div>
+      <div class="offday-card">
+        <div class="od-icon">🐱</div>
+        <h3>Cat-Cow + دوران الورك</h3>
+        <p>10 دقائق يومياً من الحركة المتكاملة تقلل ألم ما بعد التدريب بشكل ملحوظ خلال الأسبوعين الأولين.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ TIPS ══════════════════ -->
+<div id="tab-tips" class="section">
+  <div class="sec-title"><span class="icon">⚡</span> نصائح Pro للرياضي الطويل</div>
+  <p class="sec-desc">نصائح مخصصة لبنيتك قبل أن تبدأ — هذه معلومات لن تجدها في أي برنامج عادي.</p>
+
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-num">01</div>
+      <h3>🦒 ميزة الأطراف الطويلة</h3>
+      <p>لأن ذراعيك وساقيك طويلة جداً، الحركات مثل الضغط أو السكوات تقطع نطاق حركة أكبر بكثير من المتوسط. ركّز على <strong style="color:var(--amber-bright)">التحكم</strong> — لا تدع الوزن "يسقط". الإيقاع البطيء في النزول هو سلاحك الأقوى.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">02</div>
+      <h3>🔺 سر الـ V-Taper على القامة الطويلة</h3>
+      <p>عند 208 سم، الـ V-shape ستبدو <strong style="color:var(--amber-bright)">ضخمة بشكل لافت</strong> حالما تبني الدالية الجانبية واللات. حتى كتلة عضلية متواضعة على قامتك ستخلق مظهراً مُهيباً بسبب الطول. الأولوية: الأكتاف الجانبية والظهر أولاً.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">03</div>
+      <h3>⚖️ توازن الكربوهيدرات مع الدهون</h3>
+      <p>لأنك تفضل أكلاً قليل الكربوهيدرات، تأكد من الحصول على دهون صحية كافية (زيت زيتون، أفوكادو، مكسرات) للحفاظ على طاقتك خلال الجلسات التي تمتد 75 دقيقة. الدهون الصحية هي وقودك الأساسي الآن.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">04</div>
+      <h3>🧠 الاتصال العقلي العضلي</h3>
+      <p>للمبتدئ، 80% من التقدم في المرحلة الأولى يأتي من <strong style="color:var(--amber-bright)">تعلّم إحساس العضلة الصحيحة</strong>. في كل تكرار، اسأل نفسك: أين أشعر بهذا؟ إذا لم تشعر باللات في سحب اللات، خفّف الوزن وبطّئ الحركة.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">05</div>
+      <h3>📝 التسجيل في دفتر التدريب</h3>
+      <p>سجّل كل جلسة: التمرين، الوزن، السيتات، التكرارات. هذا الدفتر هو أكثر أداة تدريبية قيمة لديك. بدونه، لن تعرف متى تطبّق قاعدة الاثنين ومتى لا، وستظل تترددون في نفس الأوزان أسابيع.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-num">06</div>
+      <h3>🏗️ الصبر على المرحلة الأولى</h3>
+      <p>الأسابيع 1–4: نمو عصبي لا عضلي — جسمك يتعلم كيف يتحرك. الأسابيع 5–8: بداية التغيير المرئي في الكتف والظهر. الأسابيع 9–12: تراكم ملحوظ في السمك. <strong style="color:var(--amber-bright)">الخطوط الجمالية تظهر في الشهر الثالث.</strong></p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">⚡ الخلاصة — 12 أسبوع من الالتزام</span>
+    هذا البرنامج مصمم للعمل 12 أسبوعاً قبل إعادة التقييم. في تلك النافذة، متدرب طويل مبتدئ بتركيبتك الجسدية ومعدل استجابتك يجب أن يتوقع: <strong>تغيراً مرئياً واضحاً في عرض الكتف وسمك الظهر العلوي بحلول الأسابيع 6–8</strong>، وزيادات قوة قابلة للقياس في كل جلسة، ومظهر أكثر نحافة مع تحسن التركيبة الجسمانية. الأساس يُبنى في السنة الأولى — ليس بإجراءات متطرفة، بل باتساق لا هوادة فيه مع الأساسيات.
+  </div>
+
+  <div class="summary-banner">
+    <h2>🏆 أنت تملك الهيكل الذي يحلم به معظم الرياضيين</h2>
+    <p>
+      المهمة الآن بسيطة في فكرتها، تتطلب الانضباط في تنفيذها:
+      درّب بنية جمالية. تغذّ بذكاء وتوازن. تعافَ بجدية تامة.
+      <br><br>
+      في 12 أسبوعاً من الآن، الشخص الذي ستراه في المرآة سيكون مختلفاً — ليس لأن البرنامج سحري، بل لأن الاتساق في هذه المبادئ هو الفعل الأكثر ندرة في عالم الرياضة.
+    </p>
+    <div class="motto">دَرِّب بنيّة · تغذَّ بهدف · تعافَ بلا تهاون</div>
+  </div>
+</div>
+
+<script>
+  // ── Particle System ──
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 55; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.5 + 0.3,
+      dx: (Math.random() - 0.5) * 0.3,
+      dy: -(Math.random() * 0.4 + 0.1),
+      alpha: Math.random() * 0.4 + 0.05,
+      life: Math.random() * 200
+    });
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.life--;
+      if (p.life < 0) {
+        p.x = Math.random() * canvas.width;
+        p.y = canvas.height + 10;
+        p.life = Math.random() * 300 + 100;
+        p.alpha = Math.random() * 0.35 + 0.05;
+      }
+      p.x += p.dx;
+      p.y += p.dy;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(245, 166, 35, ${p.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // ── Tabs ──
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.currentTarget.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── Exercise Accordion ──
+  function toggleEx(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.ex-arrow');
+    const isOpen = body.classList.contains('open');
+    // close all
+    document.querySelectorAll('.ex-body.open').forEach(b => b.classList.remove('open'));
+    document.querySelectorAll('.ex-arrow.open').forEach(a => a.classList.remove('open'));
+    if (!isOpen) {
+      body.classList.add('open');
+      arrow.classList.add('open');
+    }
+  }
+</script>
+</body>
+</html>
